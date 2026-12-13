@@ -185,7 +185,7 @@ def _build_shot(shot: dict, work_dir: Path, tmp_dir: Path, idx: int, font_name: 
         _run([
             "ffmpeg", "-y", "-i", str(raw_mp4),
             "-vf", vf_chain,
-            "-af", "aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11",
+            "-af", "aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,loudnorm=I=-14:TP=-1.5:LRA=11",
             "-c:v", "libx264", "-crf", "17", "-preset", "medium",
             "-c:a", "aac", "-ar", "48000", "-b:a", "192k", str(out_seg),
         ], cwd=tmp_dir)
@@ -202,7 +202,7 @@ def _build_shot(shot: dict, work_dir: Path, tmp_dir: Path, idx: int, font_name: 
 
 def _normalize_final_loudness(src_mp4: Path, dst_mp4: Path) -> None:
     probe_res = subprocess.run(
-        ["ffmpeg", "-y", "-i", str(src_mp4), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", os.devnull],
+        ["ffmpeg", "-y", "-i", str(src_mp4), "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", os.devnull],
         capture_output=True, text=True, check=False,
     )
     m = re.search(r"\{\s*\"input_i\"\s*:.*?\}", probe_res.stderr, re.S)
@@ -220,7 +220,7 @@ def _normalize_final_loudness(src_mp4: Path, dst_mp4: Path) -> None:
         return
 
     af = (
-        f"loudnorm=I=-16:TP=-1.5:LRA=11:"
+        f"loudnorm=I=-14:TP=-1.5:LRA=11:"
         f"measured_I={stats['input_i']}:measured_TP={stats['input_tp']}:"
         f"measured_LRA={stats['input_lra']}:measured_thresh={stats['input_thresh']}:"
         f"offset={stats['target_offset']}:linear=true"
