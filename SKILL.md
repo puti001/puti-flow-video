@@ -35,8 +35,8 @@ description: Puti-AI Google Flow (Omni 1.2 Flash / Nano Banana 2.1) 一氣呵成
 - **台灣中文台詞字數公式**：每段 `N` 秒對白／旁白嚴格限制在 **`(N - 1) × 3` 字以內**（例：4 秒片 ≤ 9 字、5 秒片 ≤ 12 字、8 秒片 ≤ 21 字），預留 1 秒氣口與動作起落。
 - **圖影提示詞分工（避免閃爍）**：
   - **首幀圖提示詞（120~200 字）**：寫滿靜態構圖、焦段、光影、角色外貌服飾錨點與背景細節；**動作鏡首幀只畫「動作開始前」的單一姿勢**，避免畫面被分割成多格。
-  - **影片提示詞（120~200 字）**：**禁止重複堆砌靜態外觀**，全力描述運鏡軌跡、動作幅度、微表情與物理動態；末端必加防破圖約束：
-    `no new people appear, no extra text, no subtitles, no cuts.`
+  - **影片提示詞（120~200 字）**：**禁止重複堆砌靜態外觀**，全力描述運鏡軌跡、動作幅度、微表情與物理動態；末端必加防破圖與禁音樂約束：
+    `clear Taiwanese Mandarin dialogue only, no background music, no BGM, no new people appear, no extra text, no subtitles, no cuts.`
 - **模式二選一與拆鏡規則（解決 `@語音` 與「影格」互斥）**：
   - **策略 A — 有開口對白或固定旁白** → 必須用 `Omni 1.2 Flash`「**影片 → 素材 (Ingredients)**」模式，掛載 `@角色` ＋ `@語音`（說完微停閉嘴，禁止加字幕）。
   - **策略 B — 純動作轉場／無對白空景** → 才用「**影片 → 影格 (Frames)**」模式（放首幀或首尾幀），提示詞鎖定純環境音與 `nobody speaks, no spoken dialogue`。
@@ -92,7 +92,8 @@ python "<SKILL_DIR>/scripts/flow_stage.py" check-lines "<PROJECT_DIR>/shots.json
    python "<SKILL_DIR>/scripts/flow_stage.py" collect --file "<Downloads剛下載的檔案.mp4>" --out "<PROJECT_DIR>/shots/<shot_id>/flow_raw.mp4"
    python "<SKILL_DIR>/scripts/flow_stage.py" clean
    ```
-5. **單鏡驗收**：對白鏡必須確認 `collect` 回報 `audio_streams >= 1`，並確認台詞沒被切斷、台灣咬字自然、畫面無變形；不合格就微調重抽該鏡，合格才送下一鏡。
+5. **單鏡即時驗收與對嘴紅線**：對白鏡必須確認 `collect` 回報 `audio_streams >= 1`，並實聽確認台詞沒被切斷、台灣咬字自然、無自帶背景音樂與畫面變形；不合格就微調重抽該鏡，合格才送下一鏡。**嚴禁事後對 3D 卡通角色臉部套用低解析度 Lip-Sync（如 Wav2Lip）補救**（會造成嘴部糊化與畫質崩壞）。
+6. **防冷場剪輯鐵律（修頭去尾＋J-Cut）**：對白鏡在組裝前應依實測開口時間裁掉頭尾發呆秒數（保留開口前約 `0.25s` 氣口＋講完後約 `0.3s` 反應，無關鍵動作即裁），並可視節奏使用 `0.15~0.2s` J-Cut 銜接，消除每鏡切換的空等感。
 
 ---
 
